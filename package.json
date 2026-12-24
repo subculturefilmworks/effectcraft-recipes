@@ -1,13 +1,16 @@
 {
   "name": "effectcraft-recipes",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Resolution- and frame-rate-independent effect recipes with controls for EffectCraft",
   "license": "MIT",
   "private": true,
   "scripts": {
     "validate": "node tools/validate.js",
     "show": "node tools/validate.js --show",
+    "keygen": "node tools/keygen.js",
+    "release": "node tools/release.js",
     "build": "node tools/build.js",
-    "check": "node tools/validate.js && node tools/build.js"
+    "verify": "node tools/verify-bundle.js",
+    "check": "node tools/validate.js"
   }
 }

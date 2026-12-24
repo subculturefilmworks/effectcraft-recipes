@@ -13,21 +13,44 @@ This is an unofficial community project. It is not made or endorsed by the Effec
   - **Claude over MCP** uses `skill/SKILL.md` and the same `src/core.js`.
   - `npm run validate` checks every recipe before it is merged.
 
-## Install the panel
+## Install the panel (no terminal)
 
-1. Run `node tools/build.js --repo https://github.com/YOU/effectcraft-recipes.git` to bake in the repo URL (or edit `REPO_URL` in `src/panel-ui.js`). Needs Node 18 or newer. No packages to install.
-2. In EffectCraft, choose the **Install ScriptUI Panel** command and pick `dist/RecipeManager.jsx`.
-3. Open the panel. On load it keeps a private copy of this repo up to date with `git pull --ff-only` and lists the recipes.
+1. Download `RecipeManager.jsx` from the [latest release](https://github.com/subculturefilmworks/effectcraft-recipes/releases) (or from `dist/` in this repo).
+2. In EffectCraft, run the **Install ScriptUI Panel** command and pick the file.
+3. Open the panel. The recipes that were current when the panel was built are already inside it, so it works offline.
 
-**Requirements:** Git installed and on the path, and EffectCraft's Preferences > Scripting & Expressions > **Allow Scripts to Write Files and Access Network** turned on. Scripts are sandboxed to their own folder without it, and the panel needs it to download and read recipes. The panel never writes outside its cache folder.
+## Getting newer recipes
 
-## What updates automatically
+Recipes ship in a **signed bundle**. The panel only accepts a bundle that verifies against the author's public key, and only if its version is higher than the one in use.
 
-Recipes (data) update when you open the panel. The panel code does not. When `dist/RecipeManager.jsx` changes, reinstall it by hand, so a merged change can never push new code into your editor.
+- **Update** fetches the latest bundle and checks it. It checks on startup too, which you can turn off. EffectCraft scripts cannot make HTTPS requests, so this uses plain HTTP through a public relay for this repo's files. The signature is what makes that safe: a bundle that was changed in transit is rejected.
+- **Import...** loads a `recipes-bundle.json` you downloaded from the releases page. Use it if Update is unavailable.
+- **Open** shows the releases link (and tries to open it in your browser).
+
+**Update needs** EffectCraft's Preferences > Scripting & Expressions > **Allow Scripts to Write Files and Access Network** turned on. Import does not.
+
+The panel code itself never updates by itself. When `RecipeManager.jsx` changes, reinstall it by hand, so a published bundle can only ever change recipe data.
 
 ## Use a recipe
 
 Select layers, pick a recipe, press **Apply**. Recipes that are adjustment-layer based add their own layer. Each recipe adds named control effects on the layer, so you can tweak and keyframe them in Effect Controls. Applying again reuses them.
+
+## For maintainers: publishing
+
+Signing happens on your own machine, so no secret lives in GitHub.
+
+```
+npm run keygen     # once: private key goes to ~/.effectcraft-recipes (back it up), public key to keys/public.key
+npm run release    # validate, sign dist/recipes-bundle.json, rebuild dist/RecipeManager.jsx
+npm run verify     # optional: re-check the signed bundle
+git add -A && git commit -m "Release" && git push
+```
+
+Pushing updates the bundle that **Update** downloads (the relay can lag by about a minute). Attach `dist/recipes-bundle.json` and `dist/RecipeManager.jsx` to a GitHub release for people who use Import or a fresh install.
+
+Never replace the signing key casually: panels trust the public key they were built with, so a new key means everyone must reinstall the panel. Do not commit the private key.
+
+The signature check uses [TweetNaCl](https://tweetnacl.js.org) (public domain), vendored in `vendor/`.
 
 ## Contributing
 
